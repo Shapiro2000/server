@@ -1,0 +1,51 @@
+networks:
+  net:
+volumes:
+  mysql:
+  postgres:
+    driver: local
+ 
+services:
+  mysql:
+    image: mysql:latest
+    container_name: MySQLCont
+    restart: on-failure
+    env_file:
+      - server.env
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./mysql:/var/lib/mysql
+    networks:
+      - net
+      
+  postgres:
+    image: postgres:17.5
+    container_name: PostgresCont
+    ports:
+      - 5432:5432
+    volumes:
+      - ./postgres:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_PASSWORD=54321
+      - POSTGRES_USER=userExample
+      - POSTGRES_DB=elyte
+    networks:
+      - net
+      
+  rabbitQ:
+    hostname: rabbitQ
+    image: rabbitmq:3-management-alpine
+    container_name: RabbitCont
+    ports:
+      - 5672:5672
+      - 15672:15672
+    restart: no
+    networks:
+      - net
+    environment:
+      - "RABBITMQ_DEFAULT_USER=rabbitUser"
+      - "RABBITMQ_DEFAULT_PASS=elyteRQ"
+      - "RABBITMQ_NODE_PORT=5672"
+      - "RABBIT_HOST=rabbitQ"
+
